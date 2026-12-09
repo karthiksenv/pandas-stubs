@@ -1,5 +1,5 @@
 name: "Test"
-run-name: Replay upstream checker versions for issue 2129
+run-name: Verify PR 2182 with the resolved NumPy version
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: e8baa9e698632a57967c92b142083f545876216c
+          ref: 47461922963f5a66b1494be2a1bed327da516e9a
           persist-credentials: false
 
       - name: Install project dependencies
@@ -39,9 +39,6 @@ jobs:
         with:
           os: ${{ matrix.os }}
           python-version: ${{ matrix.python-version }}
-
-      - name: Install checker versions from upstream run 48103666219
-        run: poetry run python -m pip install ty==1.2.0 zuban==0.11.1
 
       - name: Run ty on 'tests' (using the local stubs) and on the local stubs
         run: poetry run poe ty
@@ -64,7 +61,13 @@ jobs:
       - name: Run pytest
         run: poetry run poe pytest
 
+      - name: Record the NumPy version used by the source checks
+        shell: bash
+        run: poetry run python -c "from importlib.metadata import version; print('numpy==' + version('numpy'))" > numpy-ci-constraints.txt
+
       - name: Install pandas-stubs and run tests on the installed stubs
+        env:
+          PIP_CONSTRAINT: numpy-ci-constraints.txt
         run: poetry run poe test_dist
 
   precommit:
@@ -76,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: e8baa9e698632a57967c92b142083f545876216c
+          ref: 47461922963f5a66b1494be2a1bed327da516e9a
           persist-credentials: false
 
       - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
@@ -89,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: e8baa9e698632a57967c92b142083f545876216c
+          ref: 47461922963f5a66b1494be2a1bed327da516e9a
           persist-credentials: false
       - name: Install project dependencies
         uses: ./.github/setup
@@ -109,7 +112,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: e8baa9e698632a57967c92b142083f545876216c
+          ref: 47461922963f5a66b1494be2a1bed327da516e9a
           persist-credentials: false
       - name: Install project dependencies
         uses: ./.github/setup
