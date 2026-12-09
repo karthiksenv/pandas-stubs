@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 47461922963f5a66b1494be2a1bed327da516e9a
+          ref: 2d9bd31439e6d9fcd7557a44be61a834b6add348
           persist-credentials: false
 
       - name: Install project dependencies
@@ -70,6 +70,14 @@ jobs:
           PIP_CONSTRAINT: numpy-ci-constraints.txt
         run: poetry run poe test_dist
 
+      - name: Run the installed-wheel Zuban check with NumPy 2.6.0rc1
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.15'
+        env:
+          PIP_CONSTRAINT: numpy-rc-constraint.txt
+        run: |
+          python -c "from pathlib import Path; Path('numpy-rc-constraint.txt').write_text('numpy==2.6.0rc1', encoding='utf-8')"
+          poetry run poe zuban_dist
+
   precommit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -79,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 47461922963f5a66b1494be2a1bed327da516e9a
+          ref: 2d9bd31439e6d9fcd7557a44be61a834b6add348
           persist-credentials: false
 
       - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
@@ -92,7 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 47461922963f5a66b1494be2a1bed327da516e9a
+          ref: 2d9bd31439e6d9fcd7557a44be61a834b6add348
           persist-credentials: false
       - name: Install project dependencies
         uses: ./.github/setup
@@ -112,7 +120,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 47461922963f5a66b1494be2a1bed327da516e9a
+          ref: 2d9bd31439e6d9fcd7557a44be61a834b6add348
           persist-credentials: false
       - name: Install project dependencies
         uses: ./.github/setup
